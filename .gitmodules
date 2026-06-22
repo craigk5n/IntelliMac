@@ -1,0 +1,3 @@
+[submodule "Sources/CEmulatorCore/jzintv"]
+	path = Sources/CEmulatorCore/jzintv
+	url = https://github.com/lutris/jzintv.git

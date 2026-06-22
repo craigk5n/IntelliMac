@@ -1,0 +1,4 @@
+module CEmulatorCore {
+    header "emulator_core.h"
+    export *
+}
