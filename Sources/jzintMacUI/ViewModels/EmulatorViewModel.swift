@@ -28,9 +28,7 @@ final class EmulatorViewModel {
         panel.title = "Open ROM"
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        // Allow all files — we validate the extension after selection.
-        // UTType-based filtering doesn't work for unregistered extensions like .int
-        panel.allowedContentTypes = [.data]
+        panel.treatsFilePackagesAsDirectories = false
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
 

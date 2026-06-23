@@ -2,25 +2,41 @@ import SwiftUI
 import EmulatorBridge
 
 struct ContentView: View {
-    @State var viewModel: EmulatorViewModel
-    @State var controllerVM: ControllerViewModel
-
-    init() {
-        let bridge = EmulatorBridge()
-        let mapper = InputMapper()
-        let vm = EmulatorViewModel(bridge: bridge, inputMapper: mapper)
-        let cvm = ControllerViewModel(bridge: bridge, inputMapper: mapper)
-        _viewModel = State(initialValue: vm)
-        _controllerVM = State(initialValue: cvm)
-    }
+    @Bindable var viewModel: EmulatorViewModel
+    @Bindable var controllerVM: ControllerViewModel
 
     var body: some View {
         HStack(spacing: 0) {
-            // Game display
-            EmulatorDisplayView(frameBuffer: viewModel.bridge.frameBuffer)
-                .aspectRatio(4.0/3.0, contentMode: .fit)
-                .background(Color.black)
-                .frame(minWidth: 320, minHeight: 240)
+            // Game display or welcome screen
+            ZStack {
+                EmulatorDisplayView(frameBuffer: viewModel.bridge.frameBuffer)
+                    .aspectRatio(4.0/3.0, contentMode: .fit)
+                    .background(Color.black)
+                    .frame(minWidth: 320, minHeight: 240)
+
+                if viewModel.emulatorState == .idle {
+                    // Welcome overlay when no ROM is loaded
+                    VStack(spacing: 16) {
+                        Image(systemName: "gamecontroller")
+                            .font(.system(size: 48))
+                            .foregroundColor(.gray)
+
+                        Text("jzintMacUI")
+                            .font(.title2)
+                            .foregroundColor(.gray)
+
+                        Button("Open ROM...") {
+                            viewModel.openROM()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+
+                        Text("or drag & drop a ROM file")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
 
             // Controller panel
             if controllerVM.showController {
@@ -41,6 +57,13 @@ struct ContentView: View {
         .frame(minWidth: 480, minHeight: 380)
         .toolbar {
             ToolbarItemGroup {
+                Button {
+                    viewModel.openROM()
+                } label: {
+                    Image(systemName: "folder")
+                }
+                .help("Open ROM")
+
                 Button {
                     controllerVM.showController.toggle()
                 } label: {

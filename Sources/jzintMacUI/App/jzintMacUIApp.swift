@@ -1,48 +1,59 @@
 import SwiftUI
 import EmulatorBridge
 
+/// Shared app state accessible from both menus and views.
+@Observable
+final class AppState {
+    let bridge: EmulatorBridge
+    let inputMapper: InputMapper
+    let emulatorVM: EmulatorViewModel
+    let controllerVM: ControllerViewModel
+
+    init() {
+        let bridge = EmulatorBridge()
+        let mapper = InputMapper()
+        self.bridge = bridge
+        self.inputMapper = mapper
+        self.emulatorVM = EmulatorViewModel(bridge: bridge, inputMapper: mapper)
+        self.controllerVM = ControllerViewModel(bridge: bridge, inputMapper: mapper)
+    }
+}
+
 @main
 struct jzintMacUIApp: App {
+    @State private var appState = AppState()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(viewModel: appState.emulatorVM, controllerVM: appState.controllerVM)
         }
         .commands {
-            // File menu
-            CommandGroup(after: .newItem) {
+            CommandGroup(replacing: .newItem) {
                 Button("Open ROM...") {
-                    // Handled by ContentView's viewModel
-                    NSApp.sendAction(#selector(AppCommands.openROM), to: nil, from: nil)
+                    appState.emulatorVM.openROM()
                 }
                 .keyboardShortcut("o")
             }
 
-            // Emulation menu
             CommandMenu("Emulation") {
-                Button("Pause / Resume") {
-                    NSApp.sendAction(#selector(AppCommands.togglePause), to: nil, from: nil)
+                Button(appState.emulatorVM.emulatorState == .paused ? "Resume" : "Pause") {
+                    appState.emulatorVM.togglePause()
                 }
-                .keyboardShortcut(.escape, modifiers: [])
+                .disabled(appState.emulatorVM.emulatorState == .idle)
 
                 Button("Reset") {
-                    NSApp.sendAction(#selector(AppCommands.resetEmulator), to: nil, from: nil)
+                    appState.emulatorVM.reset()
                 }
                 .keyboardShortcut("r")
+                .disabled(appState.emulatorVM.emulatorState == .idle)
 
                 Divider()
 
                 Button("Stop") {
-                    NSApp.sendAction(#selector(AppCommands.stopEmulator), to: nil, from: nil)
+                    appState.emulatorVM.stop()
                 }
+                .disabled(appState.emulatorVM.emulatorState == .idle)
             }
         }
     }
-}
-
-/// Selectors for menu commands routed through responder chain.
-@objc protocol AppCommands {
-    func openROM()
-    func togglePause()
-    func resetEmulator()
-    func stopEmulator()
 }
