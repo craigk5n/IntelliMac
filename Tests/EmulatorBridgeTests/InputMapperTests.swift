@@ -3,28 +3,28 @@ import Testing
 
 @Suite("InputMapper Tests")
 struct InputMapperTests {
-    @Test("Arrow up maps to PD0L_J_N")
+    @Test("Arrow up maps to PD0L_D_N")
     func testArrowUpMapsToNorth() {
         let mapper = InputMapper()
-        #expect(mapper.eventName(for: InputMapper.kVK_UpArrow) == "PD0L_J_N")
+        #expect(mapper.eventName(for: InputMapper.kVK_UpArrow) == "PD0L_D_N")
     }
 
-    @Test("Arrow down maps to PD0L_J_S")
+    @Test("Arrow down maps to PD0L_D_S")
     func testArrowDownMapsToSouth() {
         let mapper = InputMapper()
-        #expect(mapper.eventName(for: InputMapper.kVK_DownArrow) == "PD0L_J_S")
+        #expect(mapper.eventName(for: InputMapper.kVK_DownArrow) == "PD0L_D_S")
     }
 
-    @Test("Arrow left maps to PD0L_J_W")
+    @Test("Arrow left maps to PD0L_D_W")
     func testArrowLeftMapsToWest() {
         let mapper = InputMapper()
-        #expect(mapper.eventName(for: InputMapper.kVK_LeftArrow) == "PD0L_J_W")
+        #expect(mapper.eventName(for: InputMapper.kVK_LeftArrow) == "PD0L_D_W")
     }
 
-    @Test("Arrow right maps to PD0L_J_E")
+    @Test("Arrow right maps to PD0L_D_E")
     func testArrowRightMapsToEast() {
         let mapper = InputMapper()
-        #expect(mapper.eventName(for: InputMapper.kVK_RightArrow) == "PD0L_J_E")
+        #expect(mapper.eventName(for: InputMapper.kVK_RightArrow) == "PD0L_D_E")
     }
 
     @Test("Number 1 maps to PD0L_KP1")
@@ -69,10 +69,10 @@ struct InputMapperTests {
         #expect(mapper.eventName(for: InputMapper.kVK_Option) == "PD0L_A_R")
     }
 
-    @Test("W maps to PD0R_J_N (Player 2 North)")
+    @Test("W maps to PD0R_D_N (Player 2 North)")
     func testWMapsToP2North() {
         let mapper = InputMapper()
-        #expect(mapper.eventName(for: InputMapper.kVK_ANSI_W) == "PD0R_J_N")
+        #expect(mapper.eventName(for: InputMapper.kVK_ANSI_W) == "PD0R_D_N")
     }
 
     @Test("Unknown key returns nil")
@@ -84,16 +84,16 @@ struct InputMapperTests {
     @Test("Custom mapping overrides default")
     func testCustomMapping() {
         let mapper = InputMapper()
-        mapper.setMapping(keyCode: InputMapper.kVK_UpArrow, event: "PD0R_J_S")
-        #expect(mapper.eventName(for: InputMapper.kVK_UpArrow) == "PD0R_J_S")
+        mapper.setMapping(keyCode: InputMapper.kVK_UpArrow, event: "PD0R_D_S")
+        #expect(mapper.eventName(for: InputMapper.kVK_UpArrow) == "PD0R_D_S")
     }
 
     @Test("Reset restores default mappings")
     func testResetToDefaults() {
         let mapper = InputMapper()
-        mapper.setMapping(keyCode: InputMapper.kVK_UpArrow, event: "PD0R_J_S")
+        mapper.setMapping(keyCode: InputMapper.kVK_UpArrow, event: "PD0R_D_S")
         mapper.resetToDefaults()
-        #expect(mapper.eventName(for: InputMapper.kVK_UpArrow) == "PD0L_J_N")
+        #expect(mapper.eventName(for: InputMapper.kVK_UpArrow) == "PD0L_D_N")
     }
 
     @Test("All P1 keypad buttons are mapped")

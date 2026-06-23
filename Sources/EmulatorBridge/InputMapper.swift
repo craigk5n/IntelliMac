@@ -91,10 +91,10 @@ public final class InputMapper: InputMapperProtocol {
     /// Default Player 1 keyboard mapping per PRD.
     static let defaultMappings: [UInt16: String] = [
         // Disc directions (P1)
-        kVK_UpArrow:     "PD0L_J_N",
-        kVK_DownArrow:   "PD0L_J_S",
-        kVK_LeftArrow:   "PD0L_J_W",
-        kVK_RightArrow:  "PD0L_J_E",
+        kVK_UpArrow:     "PD0L_D_N",
+        kVK_DownArrow:   "PD0L_D_S",
+        kVK_LeftArrow:   "PD0L_D_W",
+        kVK_RightArrow:  "PD0L_D_E",
 
         // Keypad (P1)
         kVK_ANSI_1:      "PD0L_KP1",
@@ -116,10 +116,10 @@ public final class InputMapper: InputMapperProtocol {
         kVK_Option:      "PD0L_A_R",   // Lower-Right
 
         // Disc directions (P2)
-        kVK_ANSI_W:      "PD0R_J_N",
-        kVK_ANSI_S:      "PD0R_J_S",
-        kVK_ANSI_A:      "PD0R_J_W",
-        kVK_ANSI_D:      "PD0R_J_E",
+        kVK_ANSI_W:      "PD0R_D_N",
+        kVK_ANSI_S:      "PD0R_D_S",
+        kVK_ANSI_A:      "PD0R_D_W",
+        kVK_ANSI_D:      "PD0R_D_E",
 
         // Keypad (P2)
         kVK_ANSI_Keypad1: "PD0R_KP1",

@@ -35,9 +35,9 @@ struct ControllerStateTests {
     @Test("Disc event names are correct")
     func testDiscEventNames() {
         let state = ControllerState(player: .one)
-        #expect(state.eventName(for: .n) == "PD0L_J_N")
-        #expect(state.eventName(for: .se) == "PD0L_J_SE")
-        #expect(state.eventName(for: .wnw) == "PD0L_J_WNW")
+        #expect(state.eventName(for: .n) == "PD0L_D_N")
+        #expect(state.eventName(for: .se) == "PD0L_D_SE")
+        #expect(state.eventName(for: .wnw) == "PD0L_D_WNW")
     }
 
     @Test("Keypad grid has 4 rows of 3 buttons")

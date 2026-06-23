@@ -69,24 +69,25 @@ enum ActionButton: String, CaseIterable, Sendable {
     }
 }
 
-/// 16-direction disc identifiers matching jzIntv event names.
+/// 16-direction disc identifiers matching jzIntv cfg_event_action names.
+/// Uses "D_" prefix (disc), not "J_" (joystick).
 enum DiscDirection: String, CaseIterable, Sendable {
-    case n = "J_N"
-    case nne = "J_NNE"
-    case ne = "J_NE"
-    case ene = "J_ENE"
-    case e = "J_E"
-    case ese = "J_ESE"
-    case se = "J_SE"
-    case sse = "J_SSE"
-    case s = "J_S"
-    case ssw = "J_SSW"
-    case sw = "J_SW"
-    case wsw = "J_WSW"
-    case w = "J_W"
-    case wnw = "J_WNW"
-    case nw = "J_NW"
-    case nnw = "J_NNW"
+    case n = "D_N"
+    case nne = "D_NNE"
+    case ne = "D_NE"
+    case ene = "D_ENE"
+    case e = "D_E"
+    case ese = "D_ESE"
+    case se = "D_SE"
+    case sse = "D_SSE"
+    case s = "D_S"
+    case ssw = "D_SSW"
+    case sw = "D_SW"
+    case wsw = "D_WSW"
+    case w = "D_W"
+    case wnw = "D_WNW"
+    case nw = "D_NW"
+    case nnw = "D_NNW"
 
     /// Angle in degrees (0 = East, counter-clockwise).
     var angle: Double {

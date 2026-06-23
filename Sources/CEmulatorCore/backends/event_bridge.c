@@ -3,6 +3,9 @@
  *
  * Replaces event_sdl.c. Instead of polling SDL events, this backend
  * accepts input injection from the Swift layer via emu_inject_input().
+ *
+ * Input injection uses cfg_event_action[] (from mapping.c) to directly
+ * modify pad_t words, bypassing the keyboard→event mapping layer.
  */
 
 #include "../jzintv/config.h"
@@ -13,6 +16,7 @@
 #include "event/event_tbl.h"
 #include "cp1600/cp1600.h"
 #include "cp1600/emu_link.h"
+#include "cfg/mapping.h"
 #include "emulator_core.h"
 #include <string.h>
 #include <stdlib.h>
@@ -37,54 +41,37 @@ struct evt_pvt_t
 };
 
 uint_32 event_count = 0;
-static const char *idx_to_name[EVENT_LAST];
-
-/* Input event queue — lock-free single-producer single-consumer ring */
-#define INPUT_QUEUE_SIZE 256
-
-typedef struct {
-    int         event_num;
-    int         pressed;    /* 1 = down, 0 = up */
-} input_event_t;
-
-static input_event_t g_input_queue[INPUT_QUEUE_SIZE];
-static volatile int  g_input_head = 0;
-static volatile int  g_input_tail = 0;
-
-/* ======================================================================== */
-/*  EVENT_NAME_TO_NUM -- Look up event number by name                       */
-/* ======================================================================== */
-static int event_name_to_num(const char *name)
-{
-    int i;
-    extern const int event_name_count;
-
-    for (i = 0; i < event_name_count; i++)
-    {
-        if (event_names[i].name &&
-            strcmp(event_names[i].name, name) == 0)
-        {
-            return (int)event_names[i].event_num;
-        }
-    }
-
-    return -1;
-}
 
 /* ======================================================================== */
 /*  EMU_INJECT_INPUT -- Called from Swift to inject controller input         */
+/*                                                                          */
+/*  Looks up the action name (e.g., "PD0L_KP1") in cfg_event_action[]      */
+/*  and directly applies the AND/OR masks to the target pad word.           */
+/*  This bypasses the keyboard event system entirely.                       */
 /* ======================================================================== */
 void emu_inject_input(const char *event_name, int pressed)
 {
-    int ev_num = event_name_to_num(event_name);
-    if (ev_num < 0) return;
+    extern cfg_evtact_t cfg_event_action[];
+    extern int          cfg_event_action_cnt;
+    int i;
 
-    int next = (g_input_head + 1) % INPUT_QUEUE_SIZE;
-    if (next == g_input_tail) return; /* Queue full, drop event */
+    if (!event_name) return;
 
-    g_input_queue[g_input_head].event_num = ev_num;
-    g_input_queue[g_input_head].pressed   = pressed;
-    g_input_head = next;
+    for (i = 0; i < cfg_event_action_cnt; i++)
+    {
+        if (cfg_event_action[i].name &&
+            strcmp(cfg_event_action[i].name, event_name) == 0)
+        {
+            v_uint_32 *word = cfg_event_action[i].word;
+            if (!word) return;
+
+            int ud = pressed ? DOWN : UP;
+            *word = (*word & cfg_event_action[i].and_mask[ud])
+                           | cfg_event_action[i].or_mask[ud];
+            event_count++;
+            return;
+        }
+    }
 }
 
 /* ======================================================================== */
@@ -111,18 +98,6 @@ int event_init(event_t *event, int enable_mouse)
 
     event->max_event = EVENT_LAST - 1;
 
-    /* Build index-to-name table */
-    {
-        extern const int event_name_count;
-        int j;
-        for (j = 0; j < event_name_count; j++)
-        {
-            int num = (int)event_names[j].event_num;
-            if (num >= 0 && num < EVENT_LAST)
-                idx_to_name[num] = event_names[j].name;
-        }
-    }
-
     /* Set up as a peripheral */
     event->periph.read      = NULL;
     event->periph.write     = NULL;
@@ -138,33 +113,12 @@ int event_init(event_t *event, int enable_mouse)
 }
 
 /* ======================================================================== */
-/*  EVENT_TICK       -- Processes pending events from our input queue        */
+/*  EVENT_TICK       -- Processes pending events (no-op in bridge mode,     */
+/*                      since emu_inject_input writes pad bits directly)    */
 /* ======================================================================== */
 uint_32 event_tick(periph_p p, uint_32 len)
 {
     event_t *event = (event_t *)p;
-    int map = event->cur_kbd;
-
-    /* Process all queued input events */
-    while (g_input_tail != g_input_head)
-    {
-        input_event_t evt = g_input_queue[g_input_tail];
-        g_input_tail = (g_input_tail + 1) % INPUT_QUEUE_SIZE;
-
-        if (evt.event_num < 0 || evt.event_num >= (int)EVENT_LAST)
-            continue;
-
-        event_mask_t *mask = &event->mask_tbl[map][evt.event_num];
-
-        if (mask->word)
-        {
-            int ud = evt.pressed ? DOWN : UP;
-            *mask->word = (*mask->word & mask->and_mask[ud])
-                                       | mask->or_mask[ud];
-        }
-
-        event_count++;
-    }
 
     /* Handle keyboard map change */
     if (event->change_kbd != event->cur_kbd)
@@ -177,7 +131,7 @@ uint_32 event_tick(periph_p p, uint_32 len)
 }
 
 /* ======================================================================== */
-/*  EVENT_MAP        -- Maps an event to a particular AND/OR mask set        */
+/*  EVENT_MAP        -- Maps an event to a particular AND/OR mask set       */
 /* ======================================================================== */
 int event_map
 (
@@ -190,11 +144,22 @@ int event_map
 )
 {
     int ev_num;
+    extern const int event_name_count;
+    int i;
 
     if (!event || !name) return -1;
     if (map_num < 0 || map_num > 3) return -1;
 
-    ev_num = event_name_to_num(name);
+    /* Look up the event name in the event_names table */
+    ev_num = -1;
+    for (i = 0; i < event_name_count; i++)
+    {
+        if (event_names[i].name && strcmp(event_names[i].name, name) == 0)
+        {
+            ev_num = (int)event_names[i].event_num;
+            break;
+        }
+    }
     if (ev_num < 0 || ev_num >= (int)EVENT_LAST) return -1;
 
     event->mask_tbl[map_num][ev_num].word = word;
@@ -229,5 +194,5 @@ int event_combine
     UNUSED(name1);
     UNUSED(name2);
     UNUSED(combo_num);
-    return 0; /* Combos not yet supported in bridge */
+    return 0;
 }
