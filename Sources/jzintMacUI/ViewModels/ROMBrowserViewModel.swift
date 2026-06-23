@@ -34,13 +34,10 @@ final class ROMBrowserViewModel {
 
     // MARK: - Favorites
 
-    private var favorites: Set<String> {
-        get {
-            Set(UserDefaults.standard.stringArray(forKey: "favoriteROMs") ?? [])
-        }
-        set {
-            UserDefaults.standard.set(Array(newValue), forKey: "favoriteROMs")
-        }
+    var favorites: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "favoriteROMs") ?? [])
+
+    private func saveFavorites() {
+        UserDefaults.standard.set(Array(favorites), forKey: "favoriteROMs")
     }
 
     func isFavorite(_ rom: ROMFile) -> Bool {
@@ -48,13 +45,12 @@ final class ROMBrowserViewModel {
     }
 
     func toggleFavorite(_ rom: ROMFile) {
-        var favs = favorites
-        if favs.contains(rom.id) {
-            favs.remove(rom.id)
+        if favorites.contains(rom.id) {
+            favorites.remove(rom.id)
         } else {
-            favs.insert(rom.id)
+            favorites.insert(rom.id)
         }
-        favorites = favs
+        saveFavorites()
     }
 
     init(discoveryService: ROMDiscoveryService = ROMDiscoveryService(),
