@@ -129,8 +129,10 @@ struct ROMBrowserView: View {
             Button {
                 viewModel.toggleFavorite(rom)
             } label: {
-                Image(systemName: viewModel.isFavorite(rom) ? "star.fill" : "star")
-                    .foregroundColor(viewModel.isFavorite(rom) ? .yellow : .gray.opacity(0.4))
+                let isFav = viewModel.isFavorite(rom)
+                let isSelected = viewModel.selectedROM == rom
+                Image(systemName: isFav ? "star.fill" : "star")
+                    .foregroundColor(isFav ? .yellow : (isSelected ? .white.opacity(0.5) : .gray.opacity(0.4)))
                     .font(.system(size: 11))
             }
             .buttonStyle(.plain)
