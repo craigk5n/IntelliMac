@@ -81,23 +81,7 @@ struct ContentView: View {
                 .help("Number of Controllers")
             }
         }
-        .overlay(alignment: .bottom) {
-            // Status bar
-            HStack {
-                Text(viewModel.statusMessage)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                Spacer()
-                if viewModel.emulatorState == .running {
-                    Circle().fill(.green).frame(width: 8, height: 8)
-                } else if viewModel.emulatorState == .paused {
-                    Circle().fill(.yellow).frame(width: 8, height: 8)
-                }
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(.ultraThinMaterial)
-        }
+        .navigationTitle(viewModel.statusMessage)
         .background(KeyEventHandlingView(viewModel: viewModel, controllerVM: controllerVM))
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             handleDrop(providers: providers)

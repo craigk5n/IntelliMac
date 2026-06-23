@@ -65,8 +65,9 @@ public final class InputMapper: InputMapperProtocol {
     static let kVK_RightControl: UInt16 = 0x3E
     static let kVK_RightOption: UInt16  = 0x3D
 
-    // Escape
+    // Common keys
     static let kVK_Escape: UInt16 = 0x35
+    static let kVK_Space: UInt16  = 0x31
 
     // WASD for Player 2
     static let kVK_ANSI_W: UInt16 = 0x0D
@@ -111,7 +112,8 @@ public final class InputMapper: InputMapperProtocol {
         kVK_ANSI_Equal:  "PD0L_KPE",   // Enter
 
         // Action buttons (P1)
-        kVK_Shift:       "PD0L_A_T",   // Top
+        kVK_Space:       "PD0L_A_T",   // Top (fire) — most intuitive key
+        kVK_Shift:       "PD0L_A_T",   // Top (alternate)
         kVK_Control:     "PD0L_A_L",   // Lower-Left
         kVK_Option:      "PD0L_A_R",   // Lower-Right
 
