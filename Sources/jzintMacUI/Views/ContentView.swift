@@ -2,15 +2,63 @@ import SwiftUI
 import EmulatorBridge
 
 struct ContentView: View {
-    @State private var viewModel = EmulatorViewModel()
+    @State var viewModel: EmulatorViewModel
+    @State var controllerVM: ControllerViewModel
+
+    init() {
+        let bridge = EmulatorBridge()
+        let mapper = InputMapper()
+        let vm = EmulatorViewModel(bridge: bridge, inputMapper: mapper)
+        let cvm = ControllerViewModel(bridge: bridge, inputMapper: mapper)
+        _viewModel = State(initialValue: vm)
+        _controllerVM = State(initialValue: cvm)
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
+        HStack(spacing: 0) {
             // Game display
             EmulatorDisplayView(frameBuffer: viewModel.bridge.frameBuffer)
                 .aspectRatio(4.0/3.0, contentMode: .fit)
                 .background(Color.black)
+                .frame(minWidth: 320, minHeight: 240)
 
+            // Controller panel
+            if controllerVM.showController {
+                ScrollView {
+                    VStack(spacing: 8) {
+                        controllerView(for: controllerVM.controller1)
+
+                        if controllerVM.controllerCount >= 2 {
+                            controllerView(for: controllerVM.controller2)
+                        }
+                    }
+                    .padding(8)
+                }
+                .frame(width: 160)
+                .background(Color(nsColor: .windowBackgroundColor))
+            }
+        }
+        .frame(minWidth: 480, minHeight: 380)
+        .toolbar {
+            ToolbarItemGroup {
+                Button {
+                    controllerVM.showController.toggle()
+                } label: {
+                    Image(systemName: controllerVM.showController
+                          ? "gamecontroller.fill" : "gamecontroller")
+                }
+                .help("Toggle Controller Panel")
+
+                Picker("Controllers", selection: $controllerVM.controllerCount) {
+                    Text("1P").tag(1)
+                    Text("2P").tag(2)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 80)
+                .help("Number of Controllers")
+            }
+        }
+        .overlay(alignment: .bottom) {
             // Status bar
             HStack {
                 Text(viewModel.statusMessage)
@@ -18,23 +66,30 @@ struct ContentView: View {
                     .foregroundColor(.secondary)
                 Spacer()
                 if viewModel.emulatorState == .running {
-                    Circle()
-                        .fill(.green)
-                        .frame(width: 8, height: 8)
+                    Circle().fill(.green).frame(width: 8, height: 8)
                 } else if viewModel.emulatorState == .paused {
-                    Circle()
-                        .fill(.yellow)
-                        .frame(width: 8, height: 8)
+                    Circle().fill(.yellow).frame(width: 8, height: 8)
                 }
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
+            .background(.ultraThinMaterial)
         }
-        .frame(minWidth: 480, minHeight: 380)
-        .background(KeyEventHandlingView(viewModel: viewModel))
+        .background(KeyEventHandlingView(viewModel: viewModel, controllerVM: controllerVM))
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             handleDrop(providers: providers)
         }
+    }
+
+    private func controllerView(for state: ControllerState) -> some View {
+        ControllerView(
+            state: state,
+            onKeypadPress: { controllerVM.keypadPressed($0, player: state.player) },
+            onKeypadRelease: { controllerVM.keypadReleased($0, player: state.player) },
+            onActionPress: { controllerVM.actionPressed($0, player: state.player) },
+            onActionRelease: { controllerVM.actionReleased($0, player: state.player) },
+            onDiscChange: { controllerVM.discChanged($0, player: state.player) }
+        )
     }
 
     private func handleDrop(providers: [NSItemProvider]) -> Bool {
@@ -52,23 +107,27 @@ struct ContentView: View {
     }
 }
 
-/// Captures raw keyboard events via NSView and forwards to the view model.
+/// Captures raw keyboard events via NSView and forwards to view models.
 struct KeyEventHandlingView: NSViewRepresentable {
     let viewModel: EmulatorViewModel
+    let controllerVM: ControllerViewModel
 
     func makeNSView(context: Context) -> KeyCaptureNSView {
         let view = KeyCaptureNSView()
         view.viewModel = viewModel
+        view.controllerVM = controllerVM
         return view
     }
 
     func updateNSView(_ nsView: KeyCaptureNSView, context: Context) {
         nsView.viewModel = viewModel
+        nsView.controllerVM = controllerVM
     }
 }
 
 class KeyCaptureNSView: NSView {
     var viewModel: EmulatorViewModel?
+    var controllerVM: ControllerViewModel?
 
     override var acceptsFirstResponder: Bool { true }
 
@@ -82,25 +141,28 @@ class KeyCaptureNSView: NSView {
         }
 
         viewModel?.handleKeyDown(keyCode: event.keyCode)
+        controllerVM?.reflectKeyDown(event.keyCode)
     }
 
     override func keyUp(with event: NSEvent) {
         viewModel?.handleKeyUp(keyCode: event.keyCode)
+        controllerVM?.reflectKeyUp(event.keyCode)
     }
 
     override func flagsChanged(with event: NSEvent) {
-        // Handle modifier keys (Shift, Control, Option)
         let modifiers: [(NSEvent.ModifierFlags, UInt16)] = [
-            (.shift,   0x38), // Left Shift
-            (.control, 0x3B), // Left Control
-            (.option,  0x3A), // Left Option
+            (.shift,   0x38),
+            (.control, 0x3B),
+            (.option,  0x3A),
         ]
 
         for (flag, keyCode) in modifiers {
             if event.modifierFlags.contains(flag) {
                 viewModel?.handleKeyDown(keyCode: keyCode)
+                controllerVM?.reflectKeyDown(keyCode)
             } else {
                 viewModel?.handleKeyUp(keyCode: keyCode)
+                controllerVM?.reflectKeyUp(keyCode)
             }
         }
     }

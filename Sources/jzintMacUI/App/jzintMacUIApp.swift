@@ -3,8 +3,6 @@ import EmulatorBridge
 
 @main
 struct jzintMacUIApp: App {
-    @State private var viewModel = EmulatorViewModel()
-
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -13,32 +11,38 @@ struct jzintMacUIApp: App {
             // File menu
             CommandGroup(after: .newItem) {
                 Button("Open ROM...") {
-                    viewModel.openROM()
+                    // Handled by ContentView's viewModel
+                    NSApp.sendAction(#selector(AppCommands.openROM), to: nil, from: nil)
                 }
                 .keyboardShortcut("o")
             }
 
             // Emulation menu
             CommandMenu("Emulation") {
-                Button(viewModel.emulatorState == .paused ? "Resume" : "Pause") {
-                    viewModel.togglePause()
+                Button("Pause / Resume") {
+                    NSApp.sendAction(#selector(AppCommands.togglePause), to: nil, from: nil)
                 }
                 .keyboardShortcut(.escape, modifiers: [])
-                .disabled(viewModel.emulatorState == .idle)
 
                 Button("Reset") {
-                    viewModel.reset()
+                    NSApp.sendAction(#selector(AppCommands.resetEmulator), to: nil, from: nil)
                 }
                 .keyboardShortcut("r")
-                .disabled(viewModel.emulatorState == .idle)
 
                 Divider()
 
                 Button("Stop") {
-                    viewModel.stop()
+                    NSApp.sendAction(#selector(AppCommands.stopEmulator), to: nil, from: nil)
                 }
-                .disabled(viewModel.emulatorState == .idle)
             }
         }
     }
+}
+
+/// Selectors for menu commands routed through responder chain.
+@objc protocol AppCommands {
+    func openROM()
+    func togglePause()
+    func resetEmulator()
+    func stopEmulator()
 }
