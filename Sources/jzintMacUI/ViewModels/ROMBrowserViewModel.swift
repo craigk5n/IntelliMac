@@ -22,6 +22,41 @@ final class ROMBrowserViewModel {
         }
     }
 
+    /// Favorites from the filtered list.
+    var favoritedROMs: [ROMFile] {
+        filteredROMs.filter { favorites.contains($0.id) }
+    }
+
+    /// Non-favorites from the filtered list.
+    var unfavoritedROMs: [ROMFile] {
+        filteredROMs.filter { !favorites.contains($0.id) }
+    }
+
+    // MARK: - Favorites
+
+    private var favorites: Set<String> {
+        get {
+            Set(UserDefaults.standard.stringArray(forKey: "favoriteROMs") ?? [])
+        }
+        set {
+            UserDefaults.standard.set(Array(newValue), forKey: "favoriteROMs")
+        }
+    }
+
+    func isFavorite(_ rom: ROMFile) -> Bool {
+        favorites.contains(rom.id)
+    }
+
+    func toggleFavorite(_ rom: ROMFile) {
+        var favs = favorites
+        if favs.contains(rom.id) {
+            favs.remove(rom.id)
+        } else {
+            favs.insert(rom.id)
+        }
+        favorites = favs
+    }
+
     init(discoveryService: ROMDiscoveryService = ROMDiscoveryService(),
          onLoadROM: @escaping (String) -> Void) {
         self.discoveryService = discoveryService

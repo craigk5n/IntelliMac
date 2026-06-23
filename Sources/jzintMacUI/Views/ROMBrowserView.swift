@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Sidebar view showing the ROM library with search and directory management.
+/// Sidebar view showing the ROM library with search, favorites, and directory management.
 struct ROMBrowserView: View {
     @Bindable var viewModel: ROMBrowserViewModel
 
@@ -50,19 +50,26 @@ struct ROMBrowserView: View {
                 }
                 .frame(maxWidth: .infinity)
             } else {
-                List(viewModel.filteredROMs, selection: $viewModel.selectedROM) { rom in
-                    ROMListRow(rom: rom,
-                               isSelected: viewModel.selectedROM == rom,
-                               isPlaying: viewModel.playingROM == rom)
-                        .contentShape(Rectangle())
-                        .onTapGesture(count: 2) {
-                            viewModel.loadROM(rom)
+                ScrollViewReader { proxy in
+                    List {
+                        // Favorites section
+                        if !viewModel.favoritedROMs.isEmpty {
+                            Section("Favorites") {
+                                ForEach(viewModel.favoritedROMs) { rom in
+                                    romRow(rom)
+                                }
+                            }
                         }
-                        .onTapGesture(count: 1) {
-                            viewModel.selectedROM = rom
+
+                        // All games section
+                        Section(viewModel.favoritedROMs.isEmpty ? "Games" : "All Games") {
+                            ForEach(viewModel.unfavoritedROMs) { rom in
+                                romRow(rom)
+                            }
                         }
+                    }
+                    .listStyle(.sidebar)
                 }
-                .listStyle(.plain)
             }
 
             Divider()
@@ -103,23 +110,43 @@ struct ROMBrowserView: View {
             .padding(.vertical, 4)
         }
     }
-}
 
-/// A single row in the ROM list.
-struct ROMListRow: View {
-    let rom: ROMFile
-    var isSelected: Bool = false
-    var isPlaying: Bool = false
-
-    var body: some View {
+    private func romRow(_ rom: ROMFile) -> some View {
         HStack {
-            Image(systemName: isPlaying ? "play.fill" : "cpu")
-                .foregroundColor(isPlaying ? .green : .accentColor)
-                .frame(width: 20)
+            // Playing indicator or chip icon
+            Image(systemName: viewModel.playingROM == rom ? "play.fill" : "cpu")
+                .foregroundColor(viewModel.playingROM == rom ? .green : .accentColor)
+                .frame(width: 16)
+
+            // ROM name
             Text(rom.displayName)
-                .font(.system(size: 12, weight: isPlaying ? .semibold : .regular))
+                .font(.system(size: 12, weight: viewModel.playingROM == rom ? .semibold : .regular))
                 .lineLimit(1)
+
+            Spacer()
+
+            // Favorite star
+            Button {
+                viewModel.toggleFavorite(rom)
+            } label: {
+                Image(systemName: viewModel.isFavorite(rom) ? "star.fill" : "star")
+                    .foregroundColor(viewModel.isFavorite(rom) ? .yellow : .gray.opacity(0.4))
+                    .font(.system(size: 11))
+            }
+            .buttonStyle(.plain)
         }
         .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        .listRowBackground(
+            viewModel.selectedROM == rom
+                ? Color.accentColor.opacity(0.2)
+                : Color.clear
+        )
+        .onTapGesture(count: 2) {
+            viewModel.loadROM(rom)
+        }
+        .onTapGesture(count: 1) {
+            viewModel.selectedROM = rom
+        }
     }
 }
