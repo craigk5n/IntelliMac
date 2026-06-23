@@ -28,18 +28,19 @@ final class EmulatorViewModel {
         panel.title = "Open ROM"
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.allowedContentTypes = Self.romContentTypes
+        // Allow all files — we validate the extension after selection.
+        // UTType-based filtering doesn't work for unregistered extensions like .int
+        panel.allowedContentTypes = [.data]
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        let ext = url.pathExtension.lowercased()
+        guard ["rom", "bin", "int", "itv"].contains(ext) else {
+            statusMessage = "Unsupported file type: .\(ext)"
+            return
+        }
         loadROM(at: url.path)
     }
-
-    /// UTTypes for Intellivision ROM file extensions.
-    private static let romContentTypes: [UTType] = {
-        ["rom", "bin", "int", "itv"].compactMap {
-            UTType(tag: $0, tagClass: .filenameExtension, conformingTo: nil)
-        }
-    }()
 
     func loadROM(at path: String) {
         guard let biosPath = biosPath else {
