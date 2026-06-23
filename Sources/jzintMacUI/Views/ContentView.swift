@@ -138,6 +138,20 @@ class KeyCaptureNSView: NSView {
 
     override var acceptsFirstResponder: Bool { true }
 
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // Become first responder when added to window
+        DispatchQueue.main.async { [weak self] in
+            self?.window?.makeFirstResponder(self)
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        // Grab focus on click
+        window?.makeFirstResponder(self)
+        super.mouseDown(with: event)
+    }
+
     override func keyDown(with event: NSEvent) {
         guard !event.isARepeat else { return }
 

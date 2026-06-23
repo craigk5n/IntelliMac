@@ -1,6 +1,19 @@
 import SwiftUI
 import EmulatorBridge
 
+/// Activates the app as a foreground application on launch.
+/// Required because `swift run` launches as a background process.
+class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        // Make the first window key
+        DispatchQueue.main.async {
+            NSApp.windows.first?.makeKeyAndOrderFront(nil)
+        }
+    }
+}
+
 /// Shared app state accessible from both menus and views.
 @Observable
 final class AppState {
@@ -22,6 +35,7 @@ final class AppState {
 @main
 struct jzintMacUIApp: App {
     @State private var appState = AppState()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
         WindowGroup {
