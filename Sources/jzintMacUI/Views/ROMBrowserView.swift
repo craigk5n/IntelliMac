@@ -139,10 +139,10 @@ struct ROMBrowserView: View {
         .contentShape(Rectangle())
         .listRowBackground(
             viewModel.selectedROM == rom
-                ? Color.accentColor.opacity(0.35)
+                ? Color.accentColor
                 : (viewModel.playingROM == rom ? Color.green.opacity(0.1) : Color.clear)
         )
-        .foregroundColor(viewModel.selectedROM == rom ? .accentColor : .primary)
+        .foregroundColor(viewModel.selectedROM == rom ? .white : .primary)
         .onTapGesture(count: 2) {
             viewModel.loadROM(rom)
         }
