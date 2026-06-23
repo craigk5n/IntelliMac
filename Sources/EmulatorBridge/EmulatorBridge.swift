@@ -39,6 +39,7 @@ public final class EmulatorBridge: EmulatorCoreProtocol {
     private var emulationThread: Thread?
     private var romPath: String?
     private var biosPath: String?
+    private let emulationFinished = DispatchSemaphore(value: 1)
 
     public init(frameBuffer: FrameBufferProtocol = FrameBuffer(),
                 audioBridge: AudioBridgeProtocol = AudioBridge()) {
@@ -47,7 +48,10 @@ public final class EmulatorBridge: EmulatorCoreProtocol {
     }
 
     public func start(romPath: String, biosPath: String) throws {
-        guard state == .idle else { throw EmulatorError.alreadyRunning }
+        // If still running, stop first and wait
+        if state != .idle {
+            stop()
+        }
 
         // Verify ROM exists
         guard FileManager.default.fileExists(atPath: romPath) else {
@@ -99,6 +103,9 @@ public final class EmulatorBridge: EmulatorCoreProtocol {
         guard state == .running || state == .paused else { return }
         emu_request_stop()
         state = .idle
+        // Wait for the emulation thread to actually finish (up to 3 seconds)
+        _ = emulationFinished.wait(timeout: .now() + 3)
+        emulationFinished.signal()
     }
 
     public func sendInput(event: String, pressed: Bool) {
@@ -131,6 +138,9 @@ public final class EmulatorBridge: EmulatorCoreProtocol {
     }
 
     private func runEmulation() {
+        emulationFinished.wait()
+        defer { emulationFinished.signal() }
+
         guard let romPath = romPath, let biosPath = biosPath else { return }
 
         // Build argv for jzintv_entry_point
