@@ -119,8 +119,6 @@ int gfx_init(gfx_t *gfx, int x, int y, int bpp, int flgs, int verbose)
     gfx->b_dirty           = 0;
     gfx->hidden            = 0;
 
-    fprintf(stderr, "gfx_bridge: init OK (vid=%p, pvt=%p, tick=%p)\n",
-            (void*)gfx->vid, (void*)gfx->pvt, (void*)gfx->periph.tick);
     return 0;
 }
 

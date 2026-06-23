@@ -29,11 +29,7 @@ int emu_load_rom(const char *rom_path, const char *bios_path)
 
 int emu_run(int argc, char *argv[])
 {
-    fprintf(stderr, "emu_core: calling jzintv_entry_point with %d args\n", argc);
-    fflush(stderr);
-    int result = jzintv_entry_point(argc, argv);
-    fprintf(stderr, "emu_core: jzintv_entry_point returned %d\n", result);
-    return result;
+    return jzintv_entry_point(argc, argv);
 }
 
 void emu_request_stop(void)

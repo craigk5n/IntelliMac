@@ -61,19 +61,49 @@ void snd_fill(void *udata, uint_8 *stream, int len)
 
 /* ======================================================================== */
 /*  SND_REGISTER -- Registers a sound input buffer with the sound object    */
+/*                                                                          */
+/*  Allocates audio buffers for the source (clean/dirty arrays + PCM data). */
+/*  This matches the original snd.c behavior that ay8910_init depends on.   */
 /* ======================================================================== */
 int snd_register(periph_p p, snd_buf_t *src)
 {
     snd_t *snd = (snd_t *)p;
+    int i;
 
     if (!snd || !src) return -1;
 
+    /* Clear and set parent */
+    memset(src, 0, sizeof(snd_buf_t));
+    src->snd = snd;
+
+    /* Allocate clean/dirty buffer arrays and PCM data */
+    src->num_clean = snd->buf_cnt;
+    src->tot_buf   = snd->buf_cnt;
+    src->num_dirty = 0;
+
+    src->buf   = CALLOC(sint_16,   snd->buf_size * src->num_clean);
+    src->clean = CALLOC(sint_16 *, src->num_clean);
+    src->dirty = CALLOC(sint_16 *, src->num_clean);
+
+    if (!src->buf || !src->clean || !src->dirty)
+    {
+        fprintf(stderr, "snd_register: Out of memory allocating sndbuf.\n");
+        return -1;
+    }
+
+    for (i = 0; i < src->num_clean; i++)
+    {
+        src->clean[i] = src->buf + i * snd->buf_size;
+        src->dirty[i] = NULL;
+    }
+
+    /* Add to source list */
+    snd->src_cnt++;
     snd->src = (snd_buf_t **)realloc(snd->src,
-                (snd->src_cnt + 1) * sizeof(snd_buf_t *));
+                snd->src_cnt * sizeof(snd_buf_t *));
     if (!snd->src) return -1;
 
-    snd->src[snd->src_cnt++] = src;
-    src->snd = snd;
+    snd->src[snd->src_cnt - 1] = src;
 
     return 0;
 }
@@ -115,8 +145,6 @@ int snd_init(snd_t *snd, int rate, char *raw_file,
     }
 
     snd->mixbuf.snd = snd;
-
-    fprintf(stderr, "snd_bridge: init OK (rate=%d, buf_size=%d)\n", rate, buf_size);
 
     /* Set up as a peripheral */
     snd->periph.read      = NULL;
