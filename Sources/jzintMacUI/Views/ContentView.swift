@@ -149,6 +149,11 @@ class KeyCaptureNSView: NSView {
         super.mouseDown(with: event)
     }
 
+    // Prevent macOS from interpreting arrow keys, space, etc.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        return true
+    }
+
     override func keyDown(with event: NSEvent) {
         guard !event.isARepeat else { return }
 
@@ -160,6 +165,7 @@ class KeyCaptureNSView: NSView {
 
         viewModel?.handleKeyDown(keyCode: event.keyCode)
         controllerVM?.reflectKeyDown(event.keyCode)
+        // Do NOT call super — prevents system "bonk" sound and key interception
     }
 
     override func keyUp(with event: NSEvent) {
