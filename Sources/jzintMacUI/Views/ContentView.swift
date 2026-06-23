@@ -132,62 +132,72 @@ struct KeyEventHandlingView: NSViewRepresentable {
 class KeyCaptureNSView: NSView {
     var viewModel: EmulatorViewModel?
     var controllerVM: ControllerViewModel?
+    private var eventMonitor: Any?
 
     override var acceptsFirstResponder: Bool { true }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        // Become first responder when added to window
         DispatchQueue.main.async { [weak self] in
             self?.window?.makeFirstResponder(self)
         }
+        installEventMonitor()
+    }
+
+    override func removeFromSuperview() {
+        if let monitor = eventMonitor {
+            NSEvent.removeMonitor(monitor)
+            eventMonitor = nil
+        }
+        super.removeFromSuperview()
     }
 
     override func mouseDown(with event: NSEvent) {
-        // Grab focus on click
         window?.makeFirstResponder(self)
         super.mouseDown(with: event)
     }
 
-    override func keyDown(with event: NSEvent) {
-        guard !event.isARepeat else { return }
+    /// Install a local event monitor that catches ALL key events (including
+    /// arrows and space) before macOS consumes them for navigation.
+    private func installEventMonitor() {
+        guard eventMonitor == nil else { return }
+        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) {
+            [weak self] event in
+            guard let self = self,
+                  self.window?.isKeyWindow == true else { return event }
 
-        // Emulator hotkeys
-        if event.keyCode == 0x35 { // Escape
-            viewModel?.togglePause()
-            return
-        }
+            switch event.type {
+            case .keyDown:
+                guard !event.isARepeat else { return nil }
+                if event.keyCode == 0x35 { // Escape
+                    self.viewModel?.togglePause()
+                    return nil
+                }
+                self.viewModel?.handleKeyDown(keyCode: event.keyCode)
+                self.controllerVM?.reflectKeyDown(event.keyCode)
+                return nil // Consume the event
 
-        viewModel?.handleKeyDown(keyCode: event.keyCode)
-        controllerVM?.reflectKeyDown(event.keyCode)
-        // Do NOT call super — prevents system "bonk" sound
-    }
+            case .keyUp:
+                self.viewModel?.handleKeyUp(keyCode: event.keyCode)
+                self.controllerVM?.reflectKeyUp(event.keyCode)
+                return nil
 
-    override func keyUp(with event: NSEvent) {
-        viewModel?.handleKeyUp(keyCode: event.keyCode)
-        controllerVM?.reflectKeyUp(event.keyCode)
-    }
+            case .flagsChanged:
+                self.handleFlags(event)
+                return nil
 
-    // Intercept arrow keys and space before the system consumes them
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        switch event.keyCode {
-        case 0x7E, 0x7D, 0x7B, 0x7C, 0x31: // up, down, left, right, space
-            if event.type == .keyDown {
-                keyDown(with: event)
+            default:
+                return event
             }
-            return true
-        default:
-            return super.performKeyEquivalent(with: event)
         }
     }
 
-    override func flagsChanged(with event: NSEvent) {
+    private func handleFlags(_ event: NSEvent) {
         let modifiers: [(NSEvent.ModifierFlags, UInt16)] = [
             (.shift,   0x38),
             (.control, 0x3B),
             (.option,  0x3A),
         ]
-
         for (flag, keyCode) in modifiers {
             if event.modifierFlags.contains(flag) {
                 viewModel?.handleKeyDown(keyCode: keyCode)
@@ -198,4 +208,9 @@ class KeyCaptureNSView: NSView {
             }
         }
     }
+
+    // These are still needed as fallbacks but the monitor handles most input
+    override func keyDown(with event: NSEvent) {}
+    override func keyUp(with event: NSEvent) {}
+    override func flagsChanged(with event: NSEvent) {}
 }
