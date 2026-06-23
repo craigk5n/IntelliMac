@@ -1,6 +1,6 @@
 import SwiftUI
 import EmulatorBridge
-import Combine
+import UniformTypeIdentifiers
 
 /// ViewModel managing the emulator lifecycle and state.
 @Observable
@@ -26,18 +26,20 @@ final class EmulatorViewModel {
     func openROM() {
         let panel = NSOpenPanel()
         panel.title = "Open ROM"
-        panel.allowedContentTypes = [
-            .init(filenameExtension: "rom")!,
-            .init(filenameExtension: "bin")!,
-            .init(filenameExtension: "int")!,
-            .init(filenameExtension: "itv")!,
-        ]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
+        panel.allowedContentTypes = Self.romContentTypes
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
         loadROM(at: url.path)
     }
+
+    /// UTTypes for Intellivision ROM file extensions.
+    private static let romContentTypes: [UTType] = {
+        ["rom", "bin", "int", "itv"].compactMap {
+            UTType(tag: $0, tagClass: .filenameExtension, conformingTo: nil)
+        }
+    }()
 
     func loadROM(at path: String) {
         guard let biosPath = biosPath else {
