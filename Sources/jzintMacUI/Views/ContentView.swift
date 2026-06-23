@@ -38,19 +38,16 @@ struct ContentView: View {
                 }
             }
 
-            // Controller panel
+            // Controller panel(s)
             if controllerVM.showController {
-                ScrollView {
-                    VStack(spacing: 8) {
-                        controllerView(for: controllerVM.controller1)
+                HStack(spacing: 4) {
+                    controllerView(for: controllerVM.controller1)
 
-                        if controllerVM.controllerCount >= 2 {
-                            controllerView(for: controllerVM.controller2)
-                        }
+                    if controllerVM.controllerCount >= 2 {
+                        controllerView(for: controllerVM.controller2)
                     }
-                    .padding(8)
                 }
-                .frame(width: 160)
+                .padding(4)
                 .background(Color(nsColor: .windowBackgroundColor))
             }
         }
