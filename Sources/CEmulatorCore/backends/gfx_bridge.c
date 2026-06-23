@@ -49,12 +49,24 @@ void emu_set_frame_callback(emu_frame_callback_t callback)
 }
 
 /* ======================================================================== */
+/*  GFX_TICK_CORE_BRIDGE -- No-op tick_core (replaces SDL scaler)           */
+/* ======================================================================== */
+LOCAL void gfx_tick_core_bridge(gfx_t *gfx)
+{
+    UNUSED(gfx);
+    /* No scaling needed — we deliver the raw 160x200 buffer to Swift,
+       which handles scaling via Metal. */
+}
+
+/* ======================================================================== */
 /*  GFX_INIT          -- Initializes the gfx backend                        */
 /* ======================================================================== */
 int gfx_init(gfx_t *gfx, int x, int y, int bpp, int flgs, int verbose)
 {
     gfx_pvt_p pvt;
 
+    UNUSED(x);
+    UNUSED(y);
     UNUSED(bpp);
     UNUSED(flgs);
     UNUSED(verbose);
@@ -83,16 +95,32 @@ int gfx_init(gfx_t *gfx, int x, int y, int bpp, int flgs, int verbose)
         return -1;
     }
 
+    /* Set tick_core to our no-op scaler */
+    gfx->tick_core = gfx_tick_core_bridge;
+
+    /* Register as a peripheral — MUST set tick to gfx_tick_common,
+       not NULL. periph_tick() calls this as a function pointer. */
     gfx->periph.read      = NULL;
     gfx->periph.write     = NULL;
     gfx->periph.peek      = NULL;
     gfx->periph.poke      = NULL;
-    gfx->periph.tick       = NULL;   /* We use tick_core instead */
-    gfx->periph.min_tick   = 0;
-    gfx->periph.max_tick   = ~0U;
+    gfx->periph.tick       = gfx_tick_common;
+    gfx->periph.min_tick   = 14934;  /* One frame's worth of CPU cycles */
+    gfx->periph.max_tick   = 14934;
     gfx->periph.addr_base  = 0;
     gfx->periph.addr_mask  = 0;
 
+    /* Zero frame counters */
+    gfx->drop_frame        = 0;
+    gfx->dropped_frames    = 0;
+    gfx->tot_frames        = 0;
+    gfx->tot_dropped_frames = 0;
+    gfx->dirty             = 0;
+    gfx->b_dirty           = 0;
+    gfx->hidden            = 0;
+
+    fprintf(stderr, "gfx_bridge: init OK (vid=%p, pvt=%p, tick=%p)\n",
+            (void*)gfx->vid, (void*)gfx->pvt, (void*)gfx->periph.tick);
     return 0;
 }
 
@@ -102,6 +130,17 @@ int gfx_init(gfx_t *gfx, int x, int y, int bpp, int flgs, int verbose)
 uint_32 gfx_tick_common(periph_p p, uint_32 len)
 {
     gfx_t *gfx = (gfx_t *)p;
+
+    /* Handle frame drops (speed control) */
+    if (gfx->drop_frame)
+    {
+        gfx->drop_frame--;
+        gfx->dropped_frames++;
+        gfx->tot_dropped_frames++;
+        return len;
+    }
+
+    gfx->tot_frames++;
 
     if (gfx->dirty && gfx->pvt && gfx->vid)
     {

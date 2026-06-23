@@ -134,6 +134,7 @@ int event_init(event_t *event, int enable_mouse)
     event->periph.addr_base  = 0;
     event->periph.addr_mask  = 0;
 
+    fprintf(stderr, "event_bridge: init OK (tick=%p)\n", (void*)event->periph.tick);
     return 0;
 }
 

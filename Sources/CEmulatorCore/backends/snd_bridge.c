@@ -116,6 +116,8 @@ int snd_init(snd_t *snd, int rate, char *raw_file,
 
     snd->mixbuf.snd = snd;
 
+    fprintf(stderr, "snd_bridge: init OK (rate=%d, buf_size=%d)\n", rate, buf_size);
+
     /* Set up as a peripheral */
     snd->periph.read      = NULL;
     snd->periph.write     = NULL;
