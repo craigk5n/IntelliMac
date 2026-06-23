@@ -7,10 +7,12 @@ final class ROMBrowserViewModel {
     var roms: [ROMFile] = []
     var searchText: String = ""
     var selectedROM: ROMFile? = nil
+    var playingROM: ROMFile? = nil
     var isScanning = false
 
     private let discoveryService: ROMDiscoveryService
     private let onLoadROM: (String) -> Void
+    private var lastLoadTime: Date = .distantPast
 
     /// Filtered list based on search text.
     var filteredROMs: [ROMFile] {
@@ -55,11 +57,17 @@ final class ROMBrowserViewModel {
 
     func loadSelectedROM() {
         guard let rom = selectedROM else { return }
-        onLoadROM(rom.url.path)
+        loadROM(rom)
     }
 
     func loadROM(_ rom: ROMFile) {
+        // Debounce: ignore loads within 1 second of last load
+        let now = Date()
+        guard now.timeIntervalSince(lastLoadTime) > 1.0 else { return }
+        lastLoadTime = now
+
         selectedROM = rom
+        playingROM = rom
         onLoadROM(rom.url.path)
     }
 

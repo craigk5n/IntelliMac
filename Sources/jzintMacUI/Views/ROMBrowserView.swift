@@ -51,16 +51,39 @@ struct ROMBrowserView: View {
                 .frame(maxWidth: .infinity)
             } else {
                 List(viewModel.filteredROMs, selection: $viewModel.selectedROM) { rom in
-                    ROMListRow(rom: rom, isSelected: viewModel.selectedROM == rom)
+                    ROMListRow(rom: rom,
+                               isSelected: viewModel.selectedROM == rom,
+                               isPlaying: viewModel.playingROM == rom)
                         .contentShape(Rectangle())
-                        .onTapGesture {
+                        .onTapGesture(count: 2) {
                             viewModel.loadROM(rom)
+                        }
+                        .onTapGesture(count: 1) {
+                            viewModel.selectedROM = rom
                         }
                 }
                 .listStyle(.plain)
             }
 
             Divider()
+
+            // Play button
+            if viewModel.selectedROM != nil {
+                Button {
+                    viewModel.loadSelectedROM()
+                } label: {
+                    HStack {
+                        Image(systemName: "play.fill")
+                        Text("Play")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.regular)
+                .padding(.horizontal, 8)
+                .padding(.top, 4)
+                .disabled(viewModel.selectedROM == viewModel.playingROM)
+            }
 
             // Bottom toolbar
             HStack {
@@ -86,16 +109,16 @@ struct ROMBrowserView: View {
 struct ROMListRow: View {
     let rom: ROMFile
     var isSelected: Bool = false
+    var isPlaying: Bool = false
 
     var body: some View {
         HStack {
-            Image(systemName: isSelected ? "play.fill" : "cpu")
-                .foregroundColor(isSelected ? .green : .accentColor)
+            Image(systemName: isPlaying ? "play.fill" : "cpu")
+                .foregroundColor(isPlaying ? .green : .accentColor)
                 .frame(width: 20)
             Text(rom.displayName)
-                .font(.system(size: 12))
+                .font(.system(size: 12, weight: isPlaying ? .semibold : .regular))
                 .lineLimit(1)
-                .foregroundColor(isSelected ? .primary : .primary)
         }
         .padding(.vertical, 2)
     }
