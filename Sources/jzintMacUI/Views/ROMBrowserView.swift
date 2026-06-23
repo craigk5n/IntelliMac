@@ -51,12 +51,10 @@ struct ROMBrowserView: View {
                 .frame(maxWidth: .infinity)
             } else {
                 List(viewModel.filteredROMs, selection: $viewModel.selectedROM) { rom in
-                    ROMListRow(rom: rom)
-                        .onTapGesture(count: 2) {
+                    ROMListRow(rom: rom, isSelected: viewModel.selectedROM == rom)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
                             viewModel.loadROM(rom)
-                        }
-                        .onTapGesture(count: 1) {
-                            viewModel.selectedROM = rom
                         }
                 }
                 .listStyle(.plain)
@@ -87,20 +85,17 @@ struct ROMBrowserView: View {
 /// A single row in the ROM list.
 struct ROMListRow: View {
     let rom: ROMFile
+    var isSelected: Bool = false
 
     var body: some View {
         HStack {
-            Image(systemName: "cpu")
-                .foregroundColor(.accentColor)
+            Image(systemName: isSelected ? "play.fill" : "cpu")
+                .foregroundColor(isSelected ? .green : .accentColor)
                 .frame(width: 20)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(rom.displayName)
-                    .font(.system(size: 12))
-                    .lineLimit(1)
-                Text(".\(rom.fileExtension)")
-                    .font(.system(size: 9))
-                    .foregroundColor(.secondary)
-            }
+            Text(rom.displayName)
+                .font(.system(size: 12))
+                .lineLimit(1)
+                .foregroundColor(isSelected ? .primary : .primary)
         }
         .padding(.vertical, 2)
     }

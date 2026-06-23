@@ -181,6 +181,12 @@ class KeyCaptureNSView: NSView {
             guard let self = self,
                   self.window?.isKeyWindow == true else { return event }
 
+            // Let events through to text fields, search bars, etc.
+            if let firstResponder = self.window?.firstResponder,
+               firstResponder is NSTextView || firstResponder is NSTextField {
+                return event
+            }
+
             switch event.type {
             case .keyDown:
                 guard !event.isARepeat else { return nil }
