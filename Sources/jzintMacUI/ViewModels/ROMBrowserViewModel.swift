@@ -1,0 +1,94 @@
+import SwiftUI
+import Foundation
+
+/// ViewModel for the ROM browser sidebar.
+@Observable
+final class ROMBrowserViewModel {
+    var roms: [ROMFile] = []
+    var searchText: String = ""
+    var selectedROM: ROMFile? = nil
+    var isScanning = false
+
+    private let discoveryService: ROMDiscoveryService
+    private let onLoadROM: (String) -> Void
+
+    /// Filtered list based on search text.
+    var filteredROMs: [ROMFile] {
+        if searchText.isEmpty { return roms }
+        return roms.filter {
+            $0.displayName.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    init(discoveryService: ROMDiscoveryService = ROMDiscoveryService(),
+         onLoadROM: @escaping (String) -> Void) {
+        self.discoveryService = discoveryService
+        self.onLoadROM = onLoadROM
+
+        // Auto-scan configured directories
+        if !discoveryService.romDirectories.isEmpty {
+            rescan()
+        }
+
+        // If no ROMs found, try known default locations
+        if roms.isEmpty {
+            let home = NSHomeDirectory()
+            let defaultPaths = [
+                "\(home)/programs/Intellivision",
+                "\(home)/ROMs/Intellivision",
+                "\(home)/Documents/Intellivision",
+            ]
+            for path in defaultPaths {
+                let url = URL(fileURLWithPath: path)
+                let found = discoveryService.scanDirectory(url)
+                if !found.isEmpty {
+                    roms = found
+                    // Save this directory for future launches
+                    var dirs = discoveryService.romDirectories
+                    dirs.append(url)
+                    discoveryService.romDirectories = dirs
+                    break
+                }
+            }
+        }
+    }
+
+    func loadSelectedROM() {
+        guard let rom = selectedROM else { return }
+        onLoadROM(rom.url.path)
+    }
+
+    func loadROM(_ rom: ROMFile) {
+        selectedROM = rom
+        onLoadROM(rom.url.path)
+    }
+
+    func addDirectory() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose ROM Directory"
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        var dirs = discoveryService.romDirectories
+        if !dirs.contains(url) {
+            dirs.append(url)
+            discoveryService.romDirectories = dirs
+        }
+        rescan()
+    }
+
+    /// Scan a specific directory without saving it as a configured directory.
+    /// Used for quick one-time scanning.
+    func scanDirectory(_ url: URL) {
+        roms = discoveryService.scanDirectory(url)
+    }
+
+    func rescan() {
+        isScanning = true
+        roms = discoveryService.scanAllDirectories()
+        isScanning = false
+    }
+}

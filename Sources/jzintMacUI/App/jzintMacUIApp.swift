@@ -21,14 +21,19 @@ final class AppState {
     let inputMapper: InputMapper
     let emulatorVM: EmulatorViewModel
     let controllerVM: ControllerViewModel
+    let romBrowserVM: ROMBrowserViewModel
 
     init() {
         let bridge = EmulatorBridge()
         let mapper = InputMapper()
         self.bridge = bridge
         self.inputMapper = mapper
-        self.emulatorVM = EmulatorViewModel(bridge: bridge, inputMapper: mapper)
+        let emuVM = EmulatorViewModel(bridge: bridge, inputMapper: mapper)
+        self.emulatorVM = emuVM
         self.controllerVM = ControllerViewModel(bridge: bridge, inputMapper: mapper)
+        self.romBrowserVM = ROMBrowserViewModel { path in
+            emuVM.loadROM(at: path)
+        }
     }
 }
 
@@ -39,7 +44,9 @@ struct jzintMacUIApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(viewModel: appState.emulatorVM, controllerVM: appState.controllerVM)
+            ContentView(viewModel: appState.emulatorVM,
+                       controllerVM: appState.controllerVM,
+                       romBrowserVM: appState.romBrowserVM)
         }
         .commands {
             CommandGroup(replacing: .newItem) {

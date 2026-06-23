@@ -4,9 +4,17 @@ import EmulatorBridge
 struct ContentView: View {
     @Bindable var viewModel: EmulatorViewModel
     @Bindable var controllerVM: ControllerViewModel
+    @Bindable var romBrowserVM: ROMBrowserViewModel
+    @State private var showBrowser = true
 
     var body: some View {
         HStack(spacing: 0) {
+            // ROM browser sidebar
+            if showBrowser {
+                ROMBrowserView(viewModel: romBrowserVM)
+                    .frame(width: 200)
+                Divider()
+            }
             // Game display or welcome screen
             ZStack {
                 EmulatorDisplayView(frameBuffer: viewModel.bridge.frameBuffer)
@@ -55,11 +63,18 @@ struct ContentView: View {
         .toolbar {
             ToolbarItemGroup {
                 Button {
+                    showBrowser.toggle()
+                } label: {
+                    Image(systemName: "sidebar.left")
+                }
+                .help("Toggle ROM Browser")
+
+                Button {
                     viewModel.openROM()
                 } label: {
                     Image(systemName: "folder")
                 }
-                .help("Open ROM")
+                .help("Open ROM File")
 
                 Button {
                     controllerVM.showController.toggle()
@@ -169,10 +184,23 @@ class KeyCaptureNSView: NSView {
             switch event.type {
             case .keyDown:
                 guard !event.isARepeat else { return nil }
+
+                // Emulator hotkeys
                 if event.keyCode == 0x35 { // Escape
                     self.viewModel?.togglePause()
                     return nil
                 }
+
+                // Let Cmd+key combinations through for menu shortcuts
+                if event.modifierFlags.contains(.command) {
+                    // Cmd+F = toggle fullscreen
+                    if event.keyCode == 0x03 { // F key
+                        self.window?.toggleFullScreen(nil)
+                        return nil
+                    }
+                    return event // Let other Cmd combos through (Cmd+O, Cmd+R, etc.)
+                }
+
                 self.viewModel?.handleKeyDown(keyCode: event.keyCode)
                 self.controllerVM?.reflectKeyDown(event.keyCode)
                 return nil // Consume the event
