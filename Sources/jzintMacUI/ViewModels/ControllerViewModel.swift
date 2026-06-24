@@ -1,4 +1,5 @@
 import SwiftUI
+import CryptoKit
 import EmulatorBridge
 
 /// Manages one or two virtual Intellivision controllers.
@@ -12,6 +13,11 @@ final class ControllerViewModel {
     var showController = true
     var controllerCount = 1
 
+    /// Set when a ROM is loaded; triggers overlay restore from UserDefaults.
+    var currentROMPath: String? = nil {
+        didSet { restoreOverlays() }
+    }
+
     private let bridge: EmulatorBridge
     private let inputMapper: InputMapper
 
@@ -24,6 +30,47 @@ final class ControllerViewModel {
         self.inputMapper = inputMapper
         self.controller1 = ControllerState(player: .one)
         self.controller2 = ControllerState(player: .two)
+    }
+
+    // MARK: - Overlay persistence
+
+    /// Called by ControllerView when the user sets or clears an overlay.
+    func setOverlay(image: NSImage?, url: URL?, for player: Player) {
+        let state = controllerState(for: player)
+        state.overlayImage = image
+        guard let rom = currentROMPath else { return }
+        let key = overlayKey(rom: rom, player: player)
+        if let urlPath = url?.path {
+            UserDefaults.standard.set(urlPath, forKey: key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
+    private func restoreOverlays() {
+        for player in [Player.one, Player.two] {
+            let state = controllerState(for: player)
+            guard let rom = currentROMPath,
+                  let savedPath = UserDefaults.standard.string(forKey: overlayKey(rom: rom, player: player)),
+                  let image = NSImage(contentsOfFile: savedPath) else {
+                state.overlayImage = nil
+                continue
+            }
+            state.overlayImage = image
+        }
+    }
+
+    private func overlayKey(rom: String, player: Player) -> String {
+        let id = romMD5(rom) ?? rom
+        return "overlay.p\(player.rawValue).\(id)"
+    }
+
+    /// MD5 hex digest of the ROM file contents, used as a stable per-game key.
+    /// Falls back to the file path if the file can't be read.
+    private func romMD5(_ path: String) -> String? {
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)) else { return nil }
+        let digest = Insecure.MD5.hash(data: data)
+        return digest.map { String(format: "%02x", $0) }.joined()
     }
 
     // MARK: - Keypad

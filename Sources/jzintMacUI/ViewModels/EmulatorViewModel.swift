@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 final class EmulatorViewModel {
     private(set) var emulatorState: EmulatorState = .idle
     private(set) var statusMessage: String = "No ROM loaded"
+    private(set) var currentROMPath: String? = nil
 
     let bridge: EmulatorBridge
     let inputMapper: InputMapper
@@ -52,8 +53,15 @@ final class EmulatorViewModel {
             bridge.stop()
         }
 
+        // Ensure a .cfg sidecar exists alongside the ROM (jzIntv finds it automatically).
+        // findCFGFile checks for existing; generateHeuristicCFG writes one if missing.
+        if romLoader.findCFGFile(for: path) == nil {
+            _ = romLoader.generateHeuristicCFG(for: path)
+        }
+
         do {
-            try bridge.start(romPath: path, biosPath: biosPath)
+            try bridge.start(romPath: path, biosPath: biosPath, cfgPath: nil)
+            currentROMPath = path
             emulatorState = .running
             statusMessage = "Running: \((path as NSString).lastPathComponent)"
 

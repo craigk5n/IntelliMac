@@ -11,7 +11,7 @@ public enum EmulatorState: Equatable, Sendable {
 
 /// Protocol defining the emulator core interface for testability.
 public protocol EmulatorCoreProtocol: AnyObject {
-    func start(romPath: String, biosPath: String) throws
+    func start(romPath: String, biosPath: String, cfgPath: String?) throws
     func pause()
     func resume()
     func reset()
@@ -39,6 +39,7 @@ public final class EmulatorBridge: EmulatorCoreProtocol {
     private var emulationThread: Thread?
     private var romPath: String?
     private var biosPath: String?
+    private var cfgPath: String?
     private let emulationFinished = DispatchSemaphore(value: 1)
 
     public init(frameBuffer: FrameBufferProtocol = FrameBuffer(),
@@ -47,7 +48,7 @@ public final class EmulatorBridge: EmulatorCoreProtocol {
         self.audioBridge = audioBridge
     }
 
-    public func start(romPath: String, biosPath: String) throws {
+    public func start(romPath: String, biosPath: String, cfgPath: String? = nil) throws {
         // If still running, stop first and wait
         if state != .idle {
             stop()
@@ -68,6 +69,7 @@ public final class EmulatorBridge: EmulatorCoreProtocol {
 
         self.romPath = romPath
         self.biosPath = biosPath
+        self.cfgPath = cfgPath
 
         // Install callbacks before starting the emulation thread
         installCallbacks()
@@ -144,13 +146,22 @@ public final class EmulatorBridge: EmulatorCoreProtocol {
         guard let romPath = romPath, let biosPath = biosPath else { return }
 
         // Build argv for jzintv_entry_point
-        let args = [
+        // Note: jzIntv finds .cfg files automatically by replacing the ROM extension;
+        // there is no --cfgfile flag. generateHeuristicCFG() writes the CFG alongside the ROM.
+        var args = [
             "jzintv",
             "--execimg=\(biosPath)/exec.bin",
             "--gromimg=\(biosPath)/grom.bin",
             "--displaysize=0",
-            romPath
         ]
+
+        // Pass ECS BIOS if available (some games require it)
+        let ecsPath = (biosPath as NSString).appendingPathComponent("ecs.bin")
+        if FileManager.default.fileExists(atPath: ecsPath) {
+            args.append("--ecsimg=\(ecsPath)")
+        }
+
+        args.append(romPath)
 
         // Convert to C-style argv
         let cArgs = args.map { strdup($0) }

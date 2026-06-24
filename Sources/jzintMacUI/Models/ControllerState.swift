@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 
 /// Represents which player this controller is for.
 enum Player: Int, Sendable {
@@ -121,8 +122,19 @@ final class ControllerState {
     /// Currently active disc direction (nil = centered).
     var discDirection: DiscDirection? = nil
 
+    /// Game-specific overlay image displayed behind the keypad buttons.
+    var overlayImage: NSImage? = nil
+
     init(player: Player) {
         self.player = player
+    }
+
+    func setOverlay(from url: URL) {
+        overlayImage = NSImage(contentsOf: url)
+    }
+
+    func clearOverlay() {
+        overlayImage = nil
     }
 
     /// Full jzIntv event name for a keypad button.

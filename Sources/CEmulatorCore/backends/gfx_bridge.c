@@ -29,7 +29,7 @@ static const uint32_t intv_palette[16] = {
     0x3C5800FF, /* Brown       */
     0xFF3278FF, /* Pink        */
     0xC8D6FFFF, /* Light Blue  */
-    0x00780AFF, /* Yellow Green */
+    0x6E8B00FF, /* Yellow Green */
     0xC81450FF, /* Purple      */
 };
 

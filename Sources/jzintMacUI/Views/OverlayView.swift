@@ -7,7 +7,7 @@ struct OverlayKeypadView: View {
     let state: ControllerState
     let overlayImage: NSImage?
     let showKeyboardHints: Bool
-    let inputMapper: InputMapper
+    let inputMapper: InputMapper?
     let onPress: (KeypadButton) -> Void
     let onRelease: (KeypadButton) -> Void
 
@@ -44,8 +44,9 @@ struct OverlayKeypadView: View {
 
     /// Find the keyboard key that maps to this keypad button.
     private func keyHint(for button: KeypadButton) -> String? {
+        guard let mapper = inputMapper else { return nil }
         let targetEvent = state.eventName(for: button)
-        for (keyCode, event) in inputMapper.currentMappings {
+        for (keyCode, event) in mapper.currentMappings {
             if event == targetEvent {
                 return keyLabel(for: keyCode)
             }

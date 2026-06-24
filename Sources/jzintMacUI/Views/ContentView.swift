@@ -60,6 +60,11 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 480, minHeight: 380)
+        .onChange(of: romBrowserVM.playingROM) { _, newROM in
+            if newROM != nil {
+                showBrowser = false
+            }
+        }
         .toolbar {
             ToolbarItemGroup {
                 Button {
@@ -98,6 +103,9 @@ struct ContentView: View {
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             handleDrop(providers: providers)
         }
+        .onChange(of: viewModel.currentROMPath) { _, newPath in
+            controllerVM.currentROMPath = newPath
+        }
     }
 
     private func controllerView(for state: ControllerState) -> some View {
@@ -107,7 +115,10 @@ struct ContentView: View {
             onKeypadRelease: { controllerVM.keypadReleased($0, player: state.player) },
             onActionPress: { controllerVM.actionPressed($0, player: state.player) },
             onActionRelease: { controllerVM.actionReleased($0, player: state.player) },
-            onDiscChange: { controllerVM.discChanged($0, player: state.player) }
+            onDiscChange: { controllerVM.discChanged($0, player: state.player) },
+            onOverlayChanged: { image, url in
+                controllerVM.setOverlay(image: image, url: url, for: state.player)
+            }
         )
     }
 
