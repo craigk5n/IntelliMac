@@ -12,13 +12,20 @@ concurrency:
 
 jobs:
   build:
-    name: Build & compile tests
+    name: Build & test
     runs-on: macos-14
     steps:
       - name: Checkout (with submodules)
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      # Swift Testing (import Testing) ships with Xcode 16; the macos-14
+      # runner defaults to Xcode 15, so select a current toolchain.
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
 
       - name: Swift version
         run: swift --version
