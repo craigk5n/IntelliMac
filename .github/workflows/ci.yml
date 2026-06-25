@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & compile tests
+    runs-on: macos-14
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build
+        run: swift build
+
+      # The Smoke Tests that boot the emulator require the copyrighted
+      # Intellivision BIOS (exec.bin/grom.bin) and a ROM, which can't be
+      # provided in CI. Those tests detect the missing assets and skip
+      # cleanly; everything else runs.
+      - name: Test
+        run: swift test
