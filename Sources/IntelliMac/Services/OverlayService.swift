@@ -33,7 +33,7 @@ final class OverlayService: OverlayServiceProtocol {
 
         // Set up app support directory
         let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        appSupportDir = appSupport.appendingPathComponent("jzintMacUI", isDirectory: true)
+        appSupportDir = appSupport.appendingPathComponent("IntelliMac", isDirectory: true)
 
         // Create overlays directory if needed
         let overlaysDir = appSupportDir.appendingPathComponent("overlays", isDirectory: true)

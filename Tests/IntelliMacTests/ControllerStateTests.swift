@@ -1,5 +1,5 @@
 import Testing
-@testable import jzintMacUI
+@testable import IntelliMac
 
 @Suite("ControllerState Tests")
 struct ControllerStateTests {

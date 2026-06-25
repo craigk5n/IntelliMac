@@ -1,8 +1,8 @@
-# PRD: jzintMacUI — macOS Frontend for jzIntv Intellivision Emulator
+# PRD: IntelliMac — macOS Frontend for jzIntv Intellivision Emulator
 
 ## 1. Overview
 
-**Product**: jzintMacUI — a native macOS application that embeds the jzIntv Intellivision emulator core, providing a SwiftUI-based interface with virtual on-screen controllers, ROM management, and keyboard/mouse input.
+**Product**: IntelliMac — a native macOS application that embeds the jzIntv Intellivision emulator core, providing a SwiftUI-based interface with virtual on-screen controllers, ROM management, and keyboard/mouse input.
 
 **License**: GPL v2 (required by jzIntv embedding).
 
@@ -24,7 +24,7 @@ The app embeds jzIntv's C source code directly as a static library, compiled int
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                   jzintMacUI App                     │
+│                   IntelliMac App                     │
 │  ┌───────────┐  ┌──────────┐  ┌──────────────────┐  │
 │  │  SwiftUI  │  │ ViewModels│  │   Services       │  │
 │  │  Views    │◄─┤(Observable)◄─┤(protocols)       │  │
@@ -52,7 +52,7 @@ The app embeds jzIntv's C source code directly as a static library, compiled int
 ### 2.3 Project Structure
 
 ```
-jzintMacUI/
+IntelliMac/
 ├── Package.swift
 ├── PRD.md
 ├── CLAUDE.md
@@ -91,9 +91,9 @@ jzintMacUI/
 │   │   ├── AudioBridge.swift          # AVAudioEngine + ring buffer
 │   │   ├── InputMapper.swift          # Keyboard/mouse -> jzIntv event names
 │   │   └── ROMLoader.swift            # ROM file discovery and loading
-│   └── jzintMacUI/                   # SwiftUI app target
+│   └── IntelliMac/                   # SwiftUI app target
 │       ├── App/
-│       │   └── jzintMacUIApp.swift
+│       │   └── IntelliMacApp.swift
 │       ├── Views/
 │       │   ├── ContentView.swift          # Main layout
 │       │   ├── EmulatorDisplayView.swift   # Metal renderer (NSViewRepresentable)
@@ -132,7 +132,7 @@ jzintMacUI/
 │   │   ├── FrameBufferTests.swift
 │   │   ├── AudioBridgeTests.swift
 │   │   └── ROMLoaderTests.swift
-│   ├── jzintMacUITests/
+│   ├── IntelliMacTests/
 │   │   ├── ViewModelTests/
 │   │   │   ├── EmulatorViewModelTests.swift
 │   │   │   ├── ControllerViewModelTests.swift
@@ -148,7 +148,7 @@ jzintMacUI/
 │   │       ├── KeypadViewTests.swift
 │   │       ├── DiscPadViewTests.swift
 │   │       └── ROMBrowserViewTests.swift
-│   └── jzintMacUIUITests/
+│   └── IntelliMacUITests/
 │       ├── LaunchTests.swift
 │       ├── ROMBrowserUITests.swift
 │       ├── ControllerUITests.swift
@@ -669,8 +669,8 @@ Settings stored via `UserDefaults` with a `SettingsService` wrapper:
 | `useIntegerScaling` | `Bool` | `false` |
 | `recentROMs` | `[URL]` | `[]` |
 
-Keyboard mappings stored separately in `~/Library/Application Support/jzintMacUI/keymappings.json`.
-Overlay associations stored in `~/Library/Application Support/jzintMacUI/overlays.json`.
+Keyboard mappings stored separately in `~/Library/Application Support/IntelliMac/keymappings.json`.
+Overlay associations stored in `~/Library/Application Support/IntelliMac/overlays.json`.
 
 ---
 

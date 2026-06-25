@@ -1,5 +1,5 @@
 /*
- * event_bridge.c — Event/input backend for jzintMacUI
+ * event_bridge.c — Event/input backend for IntelliMac
  *
  * Replaces event_sdl.c. Instead of polling SDL events, this backend
  * accepts input injection from the Swift layer via emu_inject_input().

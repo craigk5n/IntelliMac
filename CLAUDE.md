@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-jzintMacUI is a native macOS frontend for the jzIntv Intellivision emulator. It embeds the jzIntv C emulation core directly (compiled as a library, not a subprocess) and wraps it in a SwiftUI application with Metal rendering, AVAudioEngine audio, and virtual on-screen controllers. Licensed GPL v2 (required by jzIntv embedding).
+IntelliMac is a native macOS frontend for the jzIntv Intellivision emulator. It embeds the jzIntv C emulation core directly (compiled as a library, not a subprocess) and wraps it in a SwiftUI application with Metal rendering, AVAudioEngine audio, and virtual on-screen controllers. Licensed GPL v2 (required by jzIntv embedding).
 
 See `PRD.md` for the full product requirements, phased implementation plan, and architecture diagrams.
 
@@ -12,7 +12,7 @@ See `PRD.md` for the full product requirements, phased implementation plan, and 
 
 ```bash
 swift build              # Build all targets
-swift test               # Run all tests (38 tests across 6 suites)
+swift test               # Run all tests (70 tests across 10 suites)
 swift test --filter EmulatorBridgeTests   # Run one test suite
 swift test --filter "InputMapper Tests"   # Run by suite name
 swift test --filter "Arrow up maps"       # Run single test by name
@@ -23,7 +23,7 @@ The C target suppresses many warnings via `-Wno-*` flags in Package.swift — th
 ## Architecture (Three Layers)
 
 ```
-SwiftUI (jzintMacUI)  →  Swift Bridge (EmulatorBridge)  →  C Core (CEmulatorCore)
+SwiftUI (IntelliMac)  →  Swift Bridge (EmulatorBridge)  →  C Core (CEmulatorCore)
     Views/ViewModels         Protocols + Impl                jzIntv source + backends/
 ```
 
@@ -34,7 +34,8 @@ SwiftUI (jzintMacUI)  →  Swift Bridge (EmulatorBridge)  →  C Core (CEmulator
   - `snd_bridge.c` — Delivers PCM samples via callback instead of SDL audio
   - `event_bridge.c` — Lock-free input queue; Swift calls `emu_inject_input("PD0L_KP1", 1)`
   - `plat_bridge.c`, `joy_bridge.c`, `mouse_bridge.c`, `stubs.c` — No-op replacements
-  - `emu_core.c` — Lifecycle: delegates to `jzintv_entry_point()`, exposes `intv.do_exit/do_pause/do_reset`
+  - `emu_core.c` — Lifecycle: delegates to `jzintv_entry_point()`, exposes `intv.do_exit/do_pause/do_reset`; calls `crash_trace_install()` before starting
+  - `crash_trace.c` — Dev-only SIGSEGV/SIGBUS/SIGABRT handler that prints a backtrace to stderr before the process dies
 - `Sources/CEmulatorCore/include/` — Public API (`emulator_core.h`) and SDL shim headers
   - `include/SDL/` — Shim providing SDL 1.2 keysym constants (SDLK_*) without real SDL
   - `include/module.modulemap` — Only exposes `emulator_core.h` to Swift
@@ -49,11 +50,18 @@ Protocol-based wrappers for testability via dependency injection:
 - `InputMapper` — macOS virtual key codes → jzIntv event name strings
 - `ROMLoader` — BIOS auto-detection, ROM validation, BIN+CFG pairing
 
-### jzintMacUI (SwiftUI app target)
-- `EmulatorViewModel` — `@Observable`, orchestrates bridge + input + ROM loading
-- `ContentView` — Game display + status bar + drag-and-drop
-- `EmulatorDisplayView` — Metal renderer (MTKView via NSViewRepresentable), inline shaders
-- `KeyCaptureNSView` — Raw NSEvent keyboard capture including modifier keys
+### IntelliMac (SwiftUI app target)
+Layered into `ViewModels/`, `Services/`, `Models/`, `Views/`, `Rendering/`. ViewModels are `@Observable`; views observe them directly.
+- `EmulatorViewModel` — Orchestrates bridge + input + ROM loading; owns the `EmulatorBridge` instance
+- `ControllerViewModel` — Manages one or two `ControllerState`s; translates UI gestures into jzIntv event names via `InputMapper`. Tracks last disc direction per controller to emit release events. Restores per-ROM overlays when `currentROMPath` is set
+- `ROMBrowserViewModel` — Backs the ROM library sidebar: filtered/searched list, favorites (persisted in `UserDefaults` under `favoriteROMs`), and split favorited/unfavorited sections
+- `ROMDiscoveryService` — Non-recursive scan of user ROM directories (extensions `rom/bin/int/itv`). Directories are persisted as **security-scoped bookmarks** (sandbox), not raw paths
+- `OverlayService` — User-supplied controller overlay PNG/JPEGs (original Mattel artwork is copyrighted, so none ship). Per-ROM associations keyed by ROM base name; files live under `~/Library/Application Support/IntelliMac/overlays/`
+- `ControllerState` — `final class` model holding the live pressed-button state for one player
+- `EmulatorDisplayView` (in `Rendering/MetalRenderer.swift`) — Metal renderer (NSViewRepresentable), inline shaders
+- `KeyCaptureNSView` (in `Views/ContentView.swift`) — Raw NSEvent keyboard capture including modifier keys
+
+`ContentView` also supports drag-and-drop ROM loading and a status bar.
 
 ## Input System
 
@@ -73,4 +81,4 @@ When the jzIntv submodule has files that shouldn't compile (standalone tools, pl
 
 ## Current Status
 
-**Phase 1 (Foundation/MVP) is complete.** Phase 2 (Virtual Controllers), Phase 3 (ROM Management & Settings), and Phase 4 (Gamepad & Polish) are defined in PRD.md.
+Phase 1 (Foundation/MVP) and the bulk of Phase 2 (Virtual Controllers) and Phase 3 (ROM Management) are implemented: working emulation, on-screen keypad/disc/action controllers, a searchable ROM library with favorites, and per-game controller overlays. Phase 4 (Gamepad & Polish) and remaining settings work are still defined in PRD.md. Consult `PRD.md` for the phase breakdown before starting larger features.

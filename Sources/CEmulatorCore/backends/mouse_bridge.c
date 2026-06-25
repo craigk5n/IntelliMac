@@ -1,5 +1,5 @@
 /*
- * mouse_bridge.c — Mouse stub for jzintMacUI
+ * mouse_bridge.c — Mouse stub for IntelliMac
  *
  * Replaces mouse.c. jzIntv's mouse support was experimental and
  * SDL-dependent. We provide no-op stubs.

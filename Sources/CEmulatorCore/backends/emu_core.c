@@ -1,5 +1,5 @@
 /*
- * emu_core.c — Emulator lifecycle functions for jzintMacUI
+ * emu_core.c — Emulator lifecycle functions for IntelliMac
  *
  * Implements the public API declared in emulator_core.h.
  * Delegates to jzintv_entry_point() for the actual emulation.

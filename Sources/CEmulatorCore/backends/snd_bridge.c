@@ -1,5 +1,5 @@
 /*
- * snd_bridge.c — Sound backend for jzintMacUI
+ * snd_bridge.c — Sound backend for IntelliMac
  *
  * Replaces snd_sdl.c. Mixes PSG output buffers and delivers PCM
  * samples to the Swift layer via a callback instead of SDL audio.

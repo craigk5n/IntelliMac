@@ -1,5 +1,5 @@
 /*
- * stubs.c — Stubs for functions not needed in jzintMacUI
+ * stubs.c — Stubs for functions not needed in IntelliMac
  *
  * Provides no-op implementations for SDL functions, platform-specific
  * code, and optional subsystems that aren't relevant for our GUI frontend.

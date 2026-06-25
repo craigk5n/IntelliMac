@@ -29,7 +29,7 @@ struct ContentView: View {
                             .font(.system(size: 48))
                             .foregroundColor(.gray)
 
-                        Text("jzintMacUI")
+                        Text("IntelliMac")
                             .font(.title2)
                             .foregroundColor(.gray)
 

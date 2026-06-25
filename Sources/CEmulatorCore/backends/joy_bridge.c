@@ -1,5 +1,5 @@
 /*
- * joy_bridge.c — Joystick stub for jzintMacUI
+ * joy_bridge.c — Joystick stub for IntelliMac
  *
  * Replaces joy.c. Physical gamepad support will be added via
  * Game Controller framework in Phase 4.

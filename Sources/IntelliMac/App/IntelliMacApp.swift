@@ -38,7 +38,7 @@ final class AppState {
 }
 
 @main
-struct jzintMacUIApp: App {
+struct IntelliMacApp: App {
     @State private var appState = AppState()
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 

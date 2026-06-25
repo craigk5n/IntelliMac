@@ -1,5 +1,5 @@
 import Testing
-@testable import jzintMacUI
+@testable import IntelliMac
 @testable import EmulatorBridge
 
 @Suite("ControllerViewModel Tests")

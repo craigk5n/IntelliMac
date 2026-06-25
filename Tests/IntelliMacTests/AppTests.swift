@@ -1,6 +1,6 @@
 import Testing
 
-@Suite("jzintMacUI Tests")
+@Suite("IntelliMac Tests")
 struct AppTests {
     @Test("Placeholder test")
     func testPlaceholder() {

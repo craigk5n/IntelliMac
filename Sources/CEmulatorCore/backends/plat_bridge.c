@@ -1,5 +1,5 @@
 /*
- * plat_bridge.c — Platform initialization for jzintMacUI
+ * plat_bridge.c — Platform initialization for IntelliMac
  *
  * Replaces plat_sdl.c. Provides platform init without SDL dependency.
  */

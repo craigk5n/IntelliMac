@@ -1,5 +1,5 @@
 /*
- * gfx_bridge.c — Graphics backend for jzintMacUI
+ * gfx_bridge.c — Graphics backend for IntelliMac
  *
  * Replaces gfx_sdl2.c. Instead of rendering to an SDL window, this
  * backend copies the 160x200 framebuffer to a shared buffer and

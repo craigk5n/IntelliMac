@@ -3,12 +3,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "jzintMacUI",
+    name: "IntelliMac",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "jzintMacUI", targets: ["jzintMacUI"])
+        .executable(name: "IntelliMac", targets: ["IntelliMac"])
     ],
     targets: [
         // MARK: - C Emulator Core (jzIntv source + bridge backends)
@@ -229,9 +229,9 @@ let package = Package(
 
         // MARK: - SwiftUI Application
         .executableTarget(
-            name: "jzintMacUI",
+            name: "IntelliMac",
             dependencies: ["EmulatorBridge"],
-            path: "Sources/jzintMacUI"
+            path: "Sources/IntelliMac"
         ),
 
         // MARK: - Tests
@@ -246,9 +246,9 @@ let package = Package(
             path: "Tests/EmulatorBridgeTests"
         ),
         .testTarget(
-            name: "jzintMacUITests",
-            dependencies: ["jzintMacUI"],
-            path: "Tests/jzintMacUITests"
+            name: "IntelliMacTests",
+            dependencies: ["IntelliMac"],
+            path: "Tests/IntelliMacTests"
         ),
     ]
 )

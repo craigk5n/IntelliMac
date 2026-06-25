@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import jzintMacUI
+@testable import IntelliMac
 
 @Suite("OverlayService Tests")
 struct OverlayServiceTests {
@@ -8,7 +8,7 @@ struct OverlayServiceTests {
     func testOverlayDirectory() {
         let service = OverlayService()
         let url = service.overlayDirectoryURL()
-        #expect(url.path.contains("jzintMacUI"))
+        #expect(url.path.contains("IntelliMac"))
         #expect(url.path.contains("overlays"))
     }
 
