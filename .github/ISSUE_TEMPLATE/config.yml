@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or discussion
+    url: https://github.com/craigk5n/IntelliMac/discussions
+    about: Ask questions and discuss IntelliMac with the community.
+  - name: jzIntv emulator core
+    url: http://spatula-city.org/~im14u2c/intv/
+    about: Issues with the underlying emulation accuracy belong upstream with jzIntv.

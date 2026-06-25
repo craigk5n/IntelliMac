@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a new feature or enhancement for IntelliMac
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Please check the [PRD](../blob/main/PRD.md) and existing issues first — the feature may already be planned.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What problem would this solve, or what would it make better?
+      placeholder: There's no way to remap the keyboard controls, so left-handed play is awkward.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe what you'd like to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any other approaches you thought about.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the app does this touch?
+      options:
+        - Emulation core / bridge
+        - Display / rendering
+        - Audio
+        - Virtual controller / input
+        - Overlays
+        - ROM management
+        - Settings / app chrome
+        - Gamepad support
+        - Other
+    validations:
+      required: false

@@ -1,0 +1,16 @@
+# Normalize line endings on checkin
+* text=auto eol=lf
+
+# Explicit binary types (never try to diff/normalize these)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.bin binary
+*.rom binary
+*.int binary
+*.itv binary
+*.metallib binary
+
+# Keep documentation out of GitHub's language statistics
+PRD.md linguist-documentation
+docs/* linguist-documentation

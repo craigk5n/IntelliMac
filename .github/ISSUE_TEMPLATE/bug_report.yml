@@ -1,0 +1,66 @@
+name: Bug report
+description: Report something that isn't working correctly in IntelliMac
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug! Please search existing issues first to avoid duplicates.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, including what you expected to happen instead.
+      placeholder: When I load a .bin ROM, the screen stays black instead of showing the game.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps so we can reproduce the problem.
+      placeholder: |
+        1. Launch IntelliMac
+        2. Open ROM 'Astrosmash.bin'
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: rom
+    attributes:
+      label: Game / ROM involved
+      description: Which game or ROM triggers this? Include the file extension (.rom, .bin, .int, .itv). Do not attach copyrighted ROMs.
+      placeholder: Astrosmash (.bin + .cfg)
+    validations:
+      required: false
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: "macOS 14.5 (Sonoma)"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Mac hardware
+      placeholder: "MacBook Pro M3, Apple Silicon"
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: IntelliMac version / commit
+      description: App version, or the git commit hash if you built from source.
+      placeholder: "2a995a9"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output / crash log
+      description: Paste any relevant output from the terminal or Console.app. This is automatically formatted as code.
+      render: shell
+    validations:
+      required: false
