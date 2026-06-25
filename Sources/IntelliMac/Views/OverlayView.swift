@@ -11,21 +11,41 @@ struct OverlayKeypadView: View {
     let onPress: (KeypadButton) -> Void
     let onRelease: (KeypadButton) -> Void
 
+    // Keypad layout constants — kept in sync with OverlayKeypadButtonView's frame
+    // and the grid's stacking so the overlay can match the grid exactly.
+    fileprivate static let buttonWidth: CGFloat = 40
+    fileprivate static let buttonHeight: CGFloat = 32
+    fileprivate static let spacing: CGFloat = 2
+    private static let columns = 3
+    private static let rows = 4
+
+    /// Exact size of the 4x3 keypad grid (buttons + inter-button spacing).
+    private var gridSize: CGSize {
+        CGSize(
+            width: Self.buttonWidth * CGFloat(Self.columns) + Self.spacing * CGFloat(Self.columns - 1),
+            height: Self.buttonHeight * CGFloat(Self.rows) + Self.spacing * CGFloat(Self.rows - 1)
+        )
+    }
+
     var body: some View {
         ZStack {
-            // Overlay image behind buttons (if available)
+            // Overlay image behind buttons (if available). Fill the exact keypad
+            // grid bounds and clip, so it covers the buttons regardless of the
+            // image's native aspect ratio.
             if let image = overlayImage {
                 Image(nsImage: image)
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 126, height: 132)
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: gridSize.width, height: gridSize.height)
+                    .clipped()
                     .opacity(0.85)
+                    .allowsHitTesting(false)
             }
 
             // Keypad grid on top
-            VStack(spacing: 2) {
+            VStack(spacing: Self.spacing) {
                 ForEach(KeypadButton.grid, id: \.self) { row in
-                    HStack(spacing: 2) {
+                    HStack(spacing: Self.spacing) {
                         ForEach(row, id: \.self) { button in
                             OverlayKeypadButtonView(
                                 button: button,
@@ -88,7 +108,7 @@ struct OverlayKeypadButtonView: View {
                     .foregroundColor(.secondary)
             }
         }
-        .frame(width: 40, height: 32)
+        .frame(width: OverlayKeypadView.buttonWidth, height: OverlayKeypadView.buttonHeight)
         .background(
             isPressed
                 ? Color.accentColor.opacity(0.8)
